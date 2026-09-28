@@ -15,7 +15,7 @@ Local development simulates sign-in as “Seedy.” It is not production authent
 
 ## Current delivery status
 
-The application is deployed at [speech-coach-mkurse.fly.dev](https://speech-coach-mkurse.fly.dev) behind private owner login. Hosted pipeline and persistence checks are in progress; physical-phone recording acceptance is still pending. The existing Sites registration is retained as historical configuration; the active host is Fly.io.
+The application is deployed at [speech-coach-mkurse.fly.dev](https://speech-coach-mkurse.fly.dev) behind private owner login. Hosted synthetic audio scoring, browser scorecard, individual deletion, and exact audio/feedback persistence across a server restart are verified. Physical-phone recording acceptance is still pending. The existing Sites registration is retained as historical configuration; the active host is Fly.io.
 
 ## Source control
 
