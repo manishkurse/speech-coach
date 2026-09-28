@@ -158,3 +158,11 @@ Have the user try a real 60–90 second meeting answer and review an assessment 
 ### Available Fly name approved — 2026-09-28
 
 - User explicitly selected `speech-coach-mkurse`. Updated Fly app name, origin, and the ignored owner-credential URL accordingly. Continuing deployment with the locally tested runtime and unchanged scoring logic.
+
+### Fly remote builder credential blocker — 2026-09-28
+
+- Created the explicitly approved `speech-coach-mkurse` app in the founder's personal Fly organization. Created encrypted 1 GB volume `speech_data` in `sjc`; Fly reports `Encrypted: true` and scheduled snapshots disabled. Imported runtime secrets securely; values were not printed or committed.
+- Committed and pushed tested deployment source as `2fd0e9c`. Fly configuration validation passed.
+- `fly deploy --remote-only --ha=false --yes` failed before building an image: Depot builder initialization returned HTTP 401 Unauthorized and “Invalid token.” No application image or machine was deployed. Stopped at this credential blocker as requested; did not switch builder providers or modify scoring.
+- Required next step: refresh the founder's Fly CLI login and retry the same deployment. If the same 401 persists while account login works, resolve remote-builder access with Fly support. The intended URL is `https://speech-coach-mkurse.fly.dev`, but it is not yet serving the app. The allocated volume and staged secrets remain present.
+- Task 2 remains unstarted. Consistency numbers and five-rep cost/latency measurements are unavailable because Task 1 is not verified. Physical-phone acceptance remains pending after successful hosting.
