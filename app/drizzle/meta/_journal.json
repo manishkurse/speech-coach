@@ -1,0 +1,34 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1790463337016,
+      "tag": "0000_lovely_dracula",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1790467728883,
+      "tag": "0001_odd_oracle",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1790470650680,
+      "tag": "0002_misty_black_bolt",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1790508271096,
+      "tag": "0003_wakeful_blizzard",
+      "breakpoints": true
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+# Voice Coach: Progress
+
+## Current status — 2026-09-26
+
+M1, M2, and the M3 drill loop are implemented locally. Cross-device delivery and actual phone microphone validation remain.
+
+## Completed
+
+- Read the original plan; created the living `plan.md` and this progress log. Preserved `PROJECT_PLAN.md`.
+- Captured founder-first, cross-device web usage; impromptu meeting answers first; supportive, crisp coach later; optional personalities deferred.
+- Received authorization to build M1 before M2.
+- Created the application in `app/`, with a responsive recording workspace and measurement panel.
+- Added microphone start/stop, elapsed time, real input level, playback review, re-record confirmation, download, and 180-second automatic stop.
+- Added recoverable local drafts and account-linked server storage before analysis. Upload retries are idempotent.
+- Added private history, selected-rep playback, deletion confirmation, pagination, and refresh.
+- Added server-side OpenAI transcription with word timestamps, retryable failure states, timeout, and an analysis lease.
+- Added versioned measurements for pace, unambiguous filler tokens, context-dependent phrases, timestamp-gap pause estimates, and sentence statistics. No quality scores.
+- Added per-account authorization to every recording route and Origin checks for writes.
+- Created the user-approved OpenAI key securely in the approved ignored `app/.env.local`. No plaintext key was printed or committed.
+- Registered one owner-private Site; its ID is retained in `app/.openai/hosting.json`. Nothing is published.
+
+## Validation performed
+
+- Five deterministic metric tests passed: rate denominator, filler boundaries/context separation, pause edge cases, empty speech, and sentence counts.
+- TypeScript checking passed; the production build passed.
+- Local integration test passed: simulated sign-in, anonymous denial, cross-origin rejection, upload persistence, idempotent retry, private audio, byte-range playback, live OpenAI transcription of synthetic speech, timestamped results, saved metrics, and deletion.
+- Account-isolation test passed: another account could not list, read, play, delete, or analyze the test recording.
+- Confirmed failed analysis retains audio. An initial empty synthetic test file caused the first request to fail; generating valid speech fixed the test. A full-audio 206 status bug found by testing was fixed.
+- Verified mobile (390px) and desktop (1280px) layouts, no mobile horizontal overflow, local sign-in, and prompt switching in the browser.
+- Verified the read-only WebMCP history tool and invalid-input rejection.
+- Removed disposable test records. Did not access or record the user's microphone.
+
+## Remaining / limitations
+
+- Private hosting is not live. The Sites publishing helper package disappeared from the plugin cache during setup. Restore that tooling, securely configure the hosted OPENAI_API_KEY, and deploy the existing Site; do not register a duplicate.
+- Local preview uses a simulated user (“Seedy”). Actual cross-device account sign-in is unverified until deployment.
+- Test a real microphone recording on desktop and physical iOS/Android browsers. Responsive layout testing does not prove device codec/microphone behavior.
+- Filler counts can undercount; sentence punctuation is inferred; pause estimates come from timestamps, not direct silence detection. The UI states these limits.
+- The local data store and hosted data store are separate. Local recordings are not uploaded by deployment.
+- M2 provides a detailed assessment with direct audio feedback and provisional transcript-backed dimension scores. Repeated coaching, training plans, and calibrated acoustic scoring remain for later milestones.
+
+## Next
+
+Have the user try a real 60–90 second meeting answer and review an assessment guided by their saved goals. Restore publishing support for private cross-device access.
+
+## Final verification continuation
+
+- Collected the final typecheck, metric-test, and production-build results; all passed.
+- Confirmed the Sites publishing helper is absent from the local plugin cache and no replacement appeared in plugin discovery. Native Site registration remains intact; no deployment was attempted.
+- Adjusted the integration test so an unsuccessful live transcription exits with failure instead of only logging a warning.
+- Left the localhost development preview available for the user to try. No personal microphone recording has been made by the agent.
+
+## Visual direction — 2026-09-26
+
+- User selected Blue & Iris from the three interface previews.
+- Applied the palette, serif headline and prompt treatment, button states, borders, and matching favicon to the working M1 app.
+
+## M2 baseline — 2026-09-26
+
+- Built `/baseline` to select personal speaking concerns and a measured 60–90 second answer. Added a guided baseline recording entry point from practice and a link from eligible completed reps.
+- Added a provisional, evidence-backed assessment of structure, language, and substance; a strength to preserve; descriptive delivery measurements; and a gap profile that distinguishes self-reported from observed gaps.
+- Saved rubric version, model response, context, and profile privately per account. Reusing a recording returns its saved assessment; editing self-reported concerns updates its profile without another model request. Deleting a rep removes its assessment.
+- Applied the generated M2 database migration locally. TypeScript check, production build, and seven deterministic tests passed. A synthetic end-to-end assessment passed eligible-recording selection, write protection, live model response, and profile update; its test records were removed.
+- The baseline page was inspected in the local browser with no horizontal overflow at the current narrow viewport. A real 60–90 second microphone answer still needs the user's trial. Private cross-device hosting remains outstanding, and local recordings do not automatically move to hosted storage.
+
+## Assessment / Profile refinement — 2026-09-26
+
+- Replaced the Baseline navigation item with Assessment / Profile. The first assessment is labeled baseline; later recordings are check-ins with saved history. Old `/baseline` links redirect to `/assessment`.
+- Added account-scoped saved concerns and an 800-character free-form description. An OpenAI structured response maps relevant pill patterns and preserves other goals as custom focus areas. The UI states these are tentative interpretations.
+- New assessments use the saved goals. Custom patterns are marked observed only when model evidence exactly matches the transcript; otherwise they remain unconfirmed goals. Changes to the description can refresh an existing assessment. Plan generation remains future work.
+- Added and applied the local profile-table migration. Eight deterministic tests, typecheck, lint (four existing warnings), and production build passed. A synthetic full-flow test passed authorization, goal interpretation, cached saves, and goal-aware assessment; its record and profile changes were removed/restored.
+- Inspected the revised screen at phone width: no horizontal overflow. A real microphone and hands-on interaction check remain for the user.
+
+## Direct audio assessment — 2026-09-26
+
+- Changed new assessments to require the saved recording's audio. The browser decodes it and prepares compact 16 kHz mono WAV; the server validates format and duration before sending it to `gpt-audio-1.5`. A transcript-only request is rejected.
+- Confirmed the user wants assessment after the recording is complete; no realtime listening or streaming feedback is part of this flow.
+- Added a separate direct-listening feedback panel. The existing `gpt-4o-mini` structured pass still grounds scores and quotes in the transcript, while receiving the audio review as context. Older results display a transcript-only label until refreshed.
+- Verified the audio model request with a newly generated synthetic speech clip and passed a complete 60-second synthetic assessment through the local API. The temporary assessment and recording were removed. No user's saved audio was sent during this test.
+- Browser audio decoding and the real-device assessment flow still need a hands-on user check. Qualitative audio feedback is not a calibrated pitch or energy measurement.
+
+## Detailed assessment refinements — 2026-09-26
+
+- The Assessment / Profile screen now presents one past or new measured answer through radio-button selection and labels every result “Detailed Assessment.” The result shows the question being assessed.
+- Goal pills and free-form text remain saved in the account profile. The screen makes saved and unsaved status explicit, and observed assessment patterns can be added to saved goals by choice.
+- Both assessment passes now explicitly receive the question and answer in their appropriate form: question plus audio for direct listening, and question plus transcript and audio observations for structured scoring. New prompts require second-person feedback; the screen also adapts common third-person phrasing in older saved results.
+- Typecheck, nine tests, lint, and production build pass. The local browser shows the updated screen and existing saved goals. The user has not yet tried the revised end-to-end recording flow on a physical device.
+- M2 refinements are complete locally. M3 drill-loop implementation is next; private cross-device deployment remains open.
+
+## M3 drill loop — 2026-09-27
+
+- Added a separate Drills page with the seven audio drills and the executive/AI-PM question bank loaded from `seed/`. The two video drills remain future content.
+- Linked drill recordings to their selected drill in the local database. Reused the recoverable recording, account storage, transcription, measurements, audio playback, and deletion flow. Added a separate local draft slot for drill reps.
+- Added direct audio coaching plus a structured judge focused on one drill mechanic. Results save one fix, a strength, a model answer grounded in the user's own answer, a delivery cue, audio observations, and a provisional drill score. Relevant seed replacement behaviors inform the judge.
+- Added drill history, retry with the same drill and question, and a recent clean-rep count toward three. Deleting a recording deletes its drill feedback.
+- Applied the M3 local database migration. Eleven tests, typecheck, lint, and production build passed. A disposable synthetic spoken answer completed upload, transcription, direct audio coaching, saved-history retrieval, and deletion. No personal recording was used in that test.
+- Physical-device recording and a human review of coaching quality still need validation. Model answers are prompted to preserve the user's facts, but faithfulness is not yet calibrated against a reference set.
+
+## Unified Drills and clearer scores — 2026-09-27
+
+- Consolidated recording into Drills with a General assessment option beside focused drills; `/` now leads to Drills. Assessment / Profile remains the deep-review and goals tab.
+- New General assessment recordings carry an explicit tag and require 60–90 seconds. The deep-assessment picker excludes focused drill reps while retaining older untagged general recordings. A general recording links to its full assessment after measurement.
+- Added large scores and text-labeled color bands to the detailed assessment dimensions, a compact dimension summary in Drills after a general assessment, and a large score for focused-drill coaching. No uncalibrated overall score was added.
+- A disposable synthetic 70-second general recording passed tagged upload, transcription, Assessment / Profile eligibility, direct-audio detailed assessment, and deletion. No personal recording was used.
+- Final verification: all 12 tests, typecheck, and production build pass; lint has zero errors and three existing hook-dependency warnings. Browser checks confirmed the unified selector and saved dimension scores, with visible labels as well as color.
+
+## Broader drill scoring — 2026-09-27
+
+- Added four independent dimension scores beneath the existing drill score, using the same color bands and brief explanations. Missing or unsupported evidence displays “Not assessed” rather than a low score.
+- Expanded direct audio listening to cover overall delivery while keeping the coaching fix centered on the chosen drill. New results use rubric drill-2; old feedback stays intact and displays unassessed dimensions.
+- All 13 tests, typecheck, and production build pass. Lint has zero errors and the three existing dependency warnings. Browser verification confirms the older-result fallback.
+- A disposable synthetic Land the Plane recording completed transcription, direct audio review, four saved dimension scores, and cleanup successfully. No personal audio was submitted for this test.
+
+## Ten-point scoring — 2026-09-27
+
+- Updated validators, model scoring instructions, score labels, color thresholds, and clean-rep threshold to 10 points for drills and detailed assessments.
+- Added rubric-aware conversion for completed legacy results at the API boundary. Original stored results remain intact; score fields double while feedback, evidence, missing ratings, and gap severity stay unchanged. The cached goal-update response also uses this conversion.
+- Typecheck and production build pass; lint has zero errors and three existing warnings. Regression tests cover legacy scaling, no double scaling, intermediate color bands, and the new score range.
+
+## Inspectable headline score — 2026-09-27
+
+- Explained the independent drill judgment immediately below the headline and exposed success criteria and qualitative scoring anchors. Dimension scores are not averaged or weighted.
+- New results capture a criterion-specific score rationale. Legacy results explicitly state that no separate rationale was saved and retain original feedback, evidence, and score scaling.
+- All 16 tests, typecheck, and production build pass; lint has zero errors and three existing warnings. A disposable synthetic recording verified the ten-point response and saved score rationale, then was deleted. Browser verification confirmed the user's existing Land the Plane result scales from 3/5 to 6/10 with dimension scores 6, 8, 8, 6 and the scoring explanation.
+
+## GitHub backup — 2026-09-27
+
+- Initialized the project as a Git repository on `main` and prepared the private `manishkurse/vocal-communication-coach` GitHub repository.
+- Included application source, dependency lockfile, database migrations, seed content, and project plans. Excluded API keys, recordings, local databases, dependencies, generated output, and preview screenshots; scanned staged files for common secret patterns.
