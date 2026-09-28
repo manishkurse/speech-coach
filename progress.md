@@ -129,3 +129,32 @@ Have the user try a real 60–90 second meeting answer and review an assessment 
 - Included application source, dependency lockfile, database migrations, seed content, and project plans. Excluded API keys, recordings, local databases, dependencies, generated output, and preview screenshots; scanned staged files for common secret patterns.
 
 - Pushed the initial code to GitHub and renamed both the repository and local project folder to `speech-coach` at the user's request. Updated the origin remote and package name.
+
+## Fly deployment preflight — blocked
+
+- Requested order: deploy existing behavior to Fly.io and verify HTTPS phone recording, scoring, scorecard, and persistent private audio before any further scoring changes.
+- No Fly CLI on PATH or in `~/.fly/bin`, no Fly config at `~/.fly/config.yml`, and no `FLY_API_TOKEN` / `FLY_ACCESS_TOKEN` in the current environment. Docker is also absent. No container or Fly configuration exists in the repository.
+- Stopped at the account-access blocker as requested. No Fly resources were created, no secrets uploaded, and no scoring code changed. Task 2 evaluations and measurements were not run because Task 1 is unverified.
+- Required from the founder: authenticated Fly.io access on this machine with permission to deploy to the intended organization. Install the official Fly CLI and complete `fly auth login`; do not paste tokens into chat. A physical-phone test is still needed for final acceptance.
+- Deployment compatibility finding: the app uses Cloudflare D1/R2 bindings and relies on Sites-injected identity headers; its mock sign-in is localhost-only. Fly deployment requires a compatible runtime/storage setup and genuine authentication that validates identity before those headers are trusted. Local mock authentication cannot be exposed as production authentication. Preserve scoring behavior while resolving these hosting dependencies.
+
+### Fly access restored; production sign-in pending
+
+- Confirmed the installed Fly CLI authenticates as the founder and can access the `personal` organization. No Fly apps currently exist in that organization. The account-access blocker is resolved.
+- Remaining required choice: production sign-in on Fly. Asked whether to use a private owner password login initially or GitHub OAuth (which requires an OAuth app). The existing Sites sign-in requires its dispatcher and cannot be used directly on Fly.
+- No deployment resources created and no scoring changes made while this requirement is pending. Task 2 remains gated on hosted-flow acceptance.
+
+### Fly owner-login deployment prepared
+
+- User chose private owner login. Added a Fly-only signed-session gateway (Secure/HttpOnly/SameSite cookies, same-origin writes, rate limiting, client identity header stripping), container, Fly configuration, and persistent Worker runtime. The existing scoring source files and API logic are unchanged.
+- Preserved the Cloudflare-compatible Worker build using pinned Miniflare/workerd on the container, with D1-compatible database and R2-compatible audio files persisted under `/data`. The internal runtime listens only on loopback; the gateway is the public entry point.
+- Added an authenticated delete-all hosted-data path and linked it from the recording privacy disclosure for owner accounts. Existing individual recording deletion still works. Automatic volume snapshots are disabled in the initial deployment plan to avoid snapshot retention of deleted recordings.
+- Prepared API and owner-session secrets in ignored local files. Owner password is available only in ignored `.owner-login.txt`; no secret is included in the container build context.
+- Passed 16 existing tests, two gateway/session tests, typecheck, lint (three existing warnings), production build, and a synthetic direct-audio scoring loop in the Fly runtime locally. Confirmed exact audio bytes, transcript, and coaching survive a runtime restart, then verified delete-all on the isolated synthetic account.
+- First app creation attempt reached Fly but failed because `speech-coach` is globally taken. No app was created. Subsequent volume/secrets commands against that unavailable name returned unauthorized and changed nothing.
+- Automatic approval review rejected creation of the proposed substitute `speech-coach-manishkurse` because the alternate name was not explicitly authorized. Requested user approval for that exact app name and hostname; cloud work is paused pending the answer.
+- Task 2 remains gated on Task 1 hosted-flow verification, including a physical-phone recording test. No five-run scoring consistency or cost/latency measurements have been claimed.
+
+### Available Fly name approved — 2026-09-28
+
+- User explicitly selected `speech-coach-mkurse`. Updated Fly app name, origin, and the ignored owner-credential URL accordingly. Continuing deployment with the locally tested runtime and unchanged scoring logic.

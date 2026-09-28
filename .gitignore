@@ -26,3 +26,4 @@ outputs/
 work/
 coverage/
 *-preview.png
+.owner-*

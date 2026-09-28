@@ -20,3 +20,7 @@ The local M1 and M2 application and a deployable build are ready. Private hostin
 ## Source control
 
 The code and project notes are backed up in the private GitHub repository [manishkurse/speech-coach](https://github.com/manishkurse/speech-coach). Secrets, recordings, local databases, dependencies, build output, and preview screenshots are excluded. GitHub stores the code; the app still runs locally.
+
+## Fly.io deployment
+
+The Fly-only container runs the existing Worker build behind a private owner password login. Database and audio files persist under `/data` on one encrypted Fly volume. Local development still uses `npm run dev` and its original localhost sign-in and storage. See [deployment instructions](app/deploy/README.md). The initial hosted deployment is pending approval of an available Fly app name and verification.

@@ -15,7 +15,8 @@
     "test": "node --test tests/metrics.test.ts tests/baseline.test.ts tests/wav.test.ts tests/drill-coaching.test.ts tests/score-display.test.ts",
     "typecheck": "tsc --noEmit",
     "test:api": "node tests/api-smoke.mjs",
-    "test:access": "node tests/access-smoke.mjs"
+    "test:access": "node tests/access-smoke.mjs",
+    "test:host": "node --test tests/fly-auth.test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -29,6 +30,7 @@
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.4.2",
     "lucide-react": "^1.31.0",
+    "miniflare": "4.20260515.0",
     "next": "16.3.4",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.6.7",
