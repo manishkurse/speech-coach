@@ -19,4 +19,4 @@ The local M1 and M2 application and a deployable build are ready. Private hostin
 
 ## Source control
 
-The code and project notes are backed up in the private GitHub repository [manishkurse/vocal-communication-coach](https://github.com/manishkurse/vocal-communication-coach). Secrets, recordings, local databases, dependencies, build output, and preview screenshots are excluded. GitHub stores the code; the app still runs locally.
+The code and project notes are backed up in the private GitHub repository [manishkurse/speech-coach](https://github.com/manishkurse/speech-coach). Secrets, recordings, local databases, dependencies, build output, and preview screenshots are excluded. GitHub stores the code; the app still runs locally.

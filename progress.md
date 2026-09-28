@@ -125,5 +125,7 @@ Have the user try a real 60–90 second meeting answer and review an assessment 
 
 ## GitHub backup — 2026-09-27
 
-- Initialized the project as a Git repository on `main` and prepared the private `manishkurse/vocal-communication-coach` GitHub repository.
+- Initialized the project as a Git repository on `main` and prepared the private `manishkurse/speech-coach` GitHub repository.
 - Included application source, dependency lockfile, database migrations, seed content, and project plans. Excluded API keys, recordings, local databases, dependencies, generated output, and preview screenshots; scanned staged files for common secret patterns.
+
+- Pushed the initial code to GitHub and renamed both the repository and local project folder to `speech-coach` at the user's request. Updated the origin remote and package name.
