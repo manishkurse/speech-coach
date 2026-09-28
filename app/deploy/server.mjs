@@ -14,7 +14,7 @@ function loginPage(returnTo,error=''){return page(`<small>SPEECH COACH · PRIVAT
 async function bodyBytes(request,limit){const chunks=[];let size=0;for await(const chunk of request){size+=chunk.length;if(size>limit){const error=new Error('Request too large');error.status=413;throw error;}chunks.push(chunk);}return Buffer.concat(chunks);}
 function reply(response,status,body,type='text/html; charset=utf-8',headers={}){response.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",...headers});response.end(body);}
 export async function createGateway(settings){
- const {origin,secret,hash,userId,email,name,mf}=settings;
+ const {origin,secret,hash,userId,email,name,mf,assets=new Map()}=settings;
  const originUrl=new URL(origin);
  if(secret.length<32||!hash.includes(':'))throw new Error('Owner login secrets are missing or invalid.');
  // The non-Secure cookie is restricted to explicit loopback integration tests.
@@ -68,6 +68,15 @@ export async function createGateway(settings){
     await db.batch(['baseline_assessments','drill_assessments','communication_profiles','reps'].map(table=>db.prepare(`DELETE FROM ${table} WHERE user_id=?`).bind(userId)));
     reply(response,200,page('<h1>Your hosted data was deleted.</h1><p>Your recordings, transcripts, coaching feedback, and goals have been removed.</p><a href="/drills">Back to Drills</a>'));return;
    }
+   // Serve only files enumerated from the compiled client directory, after owner authentication.
+   // The Worker bundle's platform-specific asset shortcut is unavailable on this host.
+   if(assets.has(url.pathname)&&['GET','HEAD'].includes(request.method)){
+    const file=assets.get(url.pathname),bytes=await readFile(file);
+    const extension=file.split('.').pop();
+    const type=({js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',json:'application/json',svg:'image/svg+xml',ico:'image/x-icon',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',woff:'font/woff',woff2:'font/woff2',wasm:'application/wasm'})[extension]??'application/octet-stream';
+    response.writeHead(200,{'Content-Type':type,'Content-Length':bytes.length,'Cache-Control':'private, max-age=3600','X-Content-Type-Options':'nosniff'});
+    response.end(request.method==='HEAD'?undefined:bytes);return;
+   }
    const headers=new Headers();for(const [key,value] of Object.entries(request.headers)){
     if(key.startsWith('oai-authenticated-')||key==='cookie'||key==='authorization'||key==='host'||key.startsWith('x-forwarded-')||key.startsWith('mf-'))continue;
     if(Array.isArray(value))for(const item of value)headers.append(key,item);else if(value!==undefined)headers.set(key,value);
@@ -100,7 +109,11 @@ export async function start(){
   const statements=sql.split('--> statement-breakpoint').flatMap(part=>part.split(';')).map(part=>part.trim()).filter(Boolean);
   await db.batch([...statements.map(sql=>db.prepare(sql)),db.prepare('INSERT INTO host_migrations(name) VALUES (?)').bind(filename)]);
  }
- const server=await createGateway({origin:process.env.APP_ORIGIN,secret:process.env.OWNER_SESSION_SECRET??'',hash:process.env.OWNER_PASSWORD_HASH??'',userId:process.env.OWNER_USER_ID??'owner-manishkurse',email:process.env.OWNER_EMAIL??'manish.kurse@gmail.com',name:process.env.OWNER_NAME??'Manish',mf});
+ const client=resolve('dist/client');
+ const assets=new Map((await readdir(client,{recursive:true,withFileTypes:true})).filter(file=>file.isFile()&&!file.name.startsWith('.')&&!['_headers','_redirects'].includes(file.name)).map(file=>{
+  const path=resolve(file.parentPath,file.name);return ['/'+path.slice(client.length+1).split('\\').join('/'),path];
+ }));
+ const server=await createGateway({origin:process.env.APP_ORIGIN,secret:process.env.OWNER_SESSION_SECRET??'',hash:process.env.OWNER_PASSWORD_HASH??'',userId:process.env.OWNER_USER_ID??'owner-manishkurse',email:process.env.OWNER_EMAIL??'manish.kurse@gmail.com',name:process.env.OWNER_NAME??'Manish',mf,assets});
  server.listen(Number(process.env.PORT??8080),'0.0.0.0',()=>console.log('Speech Coach private host ready.'));
  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(()=>void mf.dispose().finally(()=>process.exit(0))));
  return {server,mf};

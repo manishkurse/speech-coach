@@ -8,6 +8,9 @@ let response=await fetch(base+'/api/reps',{redirect:'manual',headers:{'oai-authe
 response=await fetch(base+'/signin-with-chatgpt',{method:'POST',redirect:'manual',headers:{Origin:base,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({password,return_to:'/drills'})});assert.equal(response.status,303);
 const cookie=response.headers.get('set-cookie').split(';')[0],headers={Cookie:cookie,Origin:base};
 response=await fetch(base+'/drills',{headers});assert.equal(response.status,200);const html=await response.text();assert.match(html,/Session type/);assert.match(html,/owner\/privacy/);
+for(const match of html.matchAll(/<script[^>]*src="([^"]+)"/g)){
+ const asset=await fetch(new URL(match[1],base),{headers});assert.equal(asset.status,200,'compiled browser script');assert.match(asset.headers.get('content-type')??'',/javascript/);
+}
 response=await fetch(base+'/api/reps',{method:'POST',headers:{...headers,Origin:'https://other.example'},body:'bad'});assert.equal(response.status,403);
 const id=crypto.randomUUID();let keep=false;
 try{

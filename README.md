@@ -15,12 +15,12 @@ Local development simulates sign-in as “Seedy.” It is not production authent
 
 ## Current delivery status
 
-The local M1 and M2 application and a deployable build are ready. Private hosting is not live. The Sites publishing helper package became unavailable in this environment during setup; the existing registered Site ID remains in `app/.openai/hosting.json`. Restore the Sites tooling, configure a server-side secret securely for that same Site, and deploy before claiming cross-device access is complete. Do not register another Site or expose the local development server publicly.
+The application is deployed at [speech-coach-mkurse.fly.dev](https://speech-coach-mkurse.fly.dev) behind private owner login. Hosted pipeline and persistence checks are in progress; physical-phone recording acceptance is still pending. The existing Sites registration is retained as historical configuration; the active host is Fly.io.
 
 ## Source control
 
-The code and project notes are backed up in the private GitHub repository [manishkurse/speech-coach](https://github.com/manishkurse/speech-coach). Secrets, recordings, local databases, dependencies, build output, and preview screenshots are excluded. GitHub stores the code; the app still runs locally.
+The code and project notes are backed up in the private GitHub repository [manishkurse/speech-coach](https://github.com/manishkurse/speech-coach). Secrets, recordings, local databases, dependencies, build output, and preview screenshots are excluded. GitHub stores the code; the app runs locally and on Fly.io.
 
 ## Fly.io deployment
 
-The Fly-only container runs the existing Worker build behind a private owner password login. Database and audio files persist under `/data` on one encrypted Fly volume. Local development still uses `npm run dev` and its original localhost sign-in and storage. See [deployment instructions](app/deploy/README.md). The initial hosted deployment is pending approval of an available Fly app name and verification.
+The Fly-only container runs the existing Worker build behind a private owner password login. Database and audio files persist under `/data` on one encrypted Fly volume. Local development still uses `npm run dev` and its original localhost sign-in and storage. See [deployment instructions](app/deploy/README.md). The owner password is stored in the ignored local `.owner-login.txt` file; never commit or share it publicly.
