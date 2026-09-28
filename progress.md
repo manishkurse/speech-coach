@@ -166,3 +166,9 @@ Have the user try a real 60–90 second meeting answer and review an assessment 
 - `fly deploy --remote-only --ha=false --yes` failed before building an image: Depot builder initialization returned HTTP 401 Unauthorized and “Invalid token.” No application image or machine was deployed. Stopped at this credential blocker as requested; did not switch builder providers or modify scoring.
 - Required next step: refresh the founder's Fly CLI login and retry the same deployment. If the same 401 persists while account login works, resolve remote-builder access with Fly support. The intended URL is `https://speech-coach-mkurse.fly.dev`, but it is not yet serving the app. The allocated volume and staged secrets remain present.
 - Task 2 remains unstarted. Consistency numbers and five-rep cost/latency measurements are unavailable because Task 1 is not verified. Physical-phone acceptance remains pending after successful hosting.
+
+### Fly retry and container TLS repair — 2026-09-28
+
+- Retried the same remote builder successfully after the user's request. Image built and one machine launched at `https://speech-coach-mkurse.fly.dev`; health checks pass.
+- Hosted synthetic smoke check passed private login, identity-spoof rejection, cross-origin write rejection, recording upload, and ranged playback. Transcription failed because the slim Linux runtime lacked trusted CA certificates. The disposable recording was deleted.
+- Added the standard `ca-certificates` package to the runtime image so workerd can verify outbound HTTPS. Certificate verification remains enabled. No scoring source or prompt changed; redeploying before repeating the full pipeline and persistence checks.
