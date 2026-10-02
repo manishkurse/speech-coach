@@ -22,13 +22,17 @@ test('drill feedback keeps one scored mechanic and requires transcript-grounded 
 });
 
 
-test('dimension scores are independent and unsupported content stays not assessed', () => {
+test('dimension scores survive an unverifiable quote but remain unscored when evidence is insufficient', () => {
  const base={score:5,metCriterion:true,strength:'You closed cleanly.',singleFix:'Keep that final pause.',evidence:'I recommend this path.',modelAnswer:'I recommend this path.',deliveryCue:'Stop.',dimensions:{structure:{score:3,evidence:'I recommend this path.',note:'Your point is clear.'},language:{score:4,evidence:'Not in the answer',note:'Clear wording.'},substance:{score:null,evidence:null,note:'Too little reasoning to assess.'},delivery:{score:2,evidence:null,note:'Your pace rushes the ending.'}}};
  const result=readDrillFeedback(base,'I recommend this path.','Your pace rushes the ending.');
  assert.equal(result?.score,5);
  assert.equal(result?.dimensions?.structure.score,3);
- assert.equal(result?.dimensions?.language.score,null);
+ assert.equal(result?.dimensions?.language.score,4);
+ assert.equal(result?.dimensions?.language.evidence,null);
+ assert.equal(result?.dimensions?.language.evidenceStatus,'unverified');
  assert.equal(result?.dimensions?.substance.score,null);
+ assert.equal(result?.dimensions?.substance.evidenceStatus,'insufficient');
  assert.equal(result?.dimensions?.delivery.score,2);
  assert.equal(readDrillFeedback(base,'I recommend this path.','')?.dimensions?.delivery.score,null);
+ assert.equal(readDrillFeedback(base,'','Your pace rushes the ending.')?.dimensions?.language.score,null);
 });

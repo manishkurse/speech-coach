@@ -1,12 +1,13 @@
-export const DRILL_RUBRIC_VERSION = 'drill-4-score10';
+export const DRILL_RUBRIC_VERSION = 'drill-5-score10';
 export const DRILL_TEXT_MODEL = 'gpt-4o-mini';
 export const DRILL_AUDIO_MODEL = 'gpt-audio-1.5';
 
 export const drillDimensionLabels = {structure:'Structure', language:'Language', substance:'Substance', delivery:'Delivery'} as const;
 export type DrillDimensionId = keyof typeof drillDimensionLabels;
-export type DrillDimension = {score:number|null; note:string; evidence:string|null};
+export type DrillDimension = {score:number|null; note:string; evidence:string|null; evidenceStatus?:'verified'|'unverified'|'audio'|'insufficient'};
 const dimensionSchema = {type:'object',additionalProperties:false,properties:{score:{type:['integer','null']},note:{type:'string'},evidence:{type:['string','null']}},required:['score','note','evidence']} as const;
 export type DrillFeedback = {
+  promptVersion?: string;
   dimensions?: Record<DrillDimensionId, DrillDimension>;
   scoreReason?: string | null;
   score: number | null;
@@ -22,6 +23,7 @@ export type DrillAssessment = {
   repId: string;
   drillId: string;
   createdAt: string;
+  rubricVersion?: string;
   status: 'pending' | 'analyzing' | 'complete' | 'failed';
   result: DrillFeedback | null;
   error: string | null;
@@ -61,10 +63,13 @@ export function readDrillFeedback(raw: unknown, transcript: string, audioFeedbac
     const dimensionScore = Number.isInteger(item.score) && Number(item.score)>=1 && Number(item.score)<=10 ? Number(item.score) : null;
     const quote = typeof item.evidence==='string' ? item.evidence.trim().slice(0,180) : '';
     const exactQuote = quote.length>=3 && transcript.toLocaleLowerCase().includes(quote.toLocaleLowerCase()) ? quote : null;
-    // Content scores require a verified transcript excerpt; delivery requires listening notes.
-    const supported = key==='delivery' ? !!audioFeedback.trim() : !!exactQuote;
+    // Quote verification is a trace check, not a substitute for assessing the answer.
+    // A failed quote remains visible as an evidence warning; only a genuinely absent
+    // model rating or missing source modality yields "Not assessed".
+    const supported = key==='delivery' ? !!audioFeedback.trim() : !!transcript.trim();
     const assessedScore = supported ? dimensionScore : null;
-    return [key,{score:assessedScore,evidence:exactQuote,note:typeof item.note==='string' && item.note.trim() ? item.note.trim().slice(0,350) : 'Not enough evidence in this recording.'}];
+    const evidenceStatus = assessedScore===null?'insufficient':key==='delivery'?'audio':exactQuote?'verified':'unverified';
+    return [key,{score:assessedScore,evidence:exactQuote,evidenceStatus,note:typeof item.note==='string' && item.note.trim() ? item.note.trim().slice(0,350) : 'Not enough evidence in this recording.'}];
   })) as Record<DrillDimensionId,DrillDimension>;
   return { dimensions, scoreReason:text('scoreReason',500)||null, score, metCriterion, strength, singleFix, evidence, modelAnswer, deliveryCue, audioFeedback: audioFeedback.trim().slice(0, 1800) };
 }
